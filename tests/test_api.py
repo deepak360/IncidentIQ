@@ -6,9 +6,8 @@ Uses MOCK_LLM=true env var pattern to avoid real API calls in CI.
 from __future__ import annotations
 
 from datetime import datetime
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 
-import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app

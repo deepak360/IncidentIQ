@@ -17,7 +17,7 @@ from app.schemas.models import (
     RemediationResult,
     ToolInvocation,
 )
-from app.tools.devops_tools import TOOL_MAP, ALL_TOOLS
+from app.tools.devops_tools import TOOL_MAP
 
 SYSTEM_PROMPT = """You are an expert SRE providing remediation steps for production incidents.
 

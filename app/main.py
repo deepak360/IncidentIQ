@@ -16,9 +16,7 @@ import uuid
 from contextlib import asynccontextmanager
 from datetime import datetime
 
-import chromadb
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import JSONResponse
 
 from app.agents.orchestrator import process_incident
 from app.config import settings
