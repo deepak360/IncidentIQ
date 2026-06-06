@@ -318,6 +318,51 @@ ProcessResponse ◄────────────────────�
 
 ---
 
+## Running in Kubernetes
+
+### How it deploys
+
+```
+kubectl apply -f k8s/   ← applies all 6 manifests in order
+```
+
+1. **Namespace** — isolates all resources under `incidentiq`
+2. **ConfigMap** — injects non-secret env vars (`OPENAI_MODEL`, `CHROMA_DB_PATH=/data/chroma_db`, etc.)
+3. **Secret** — injects `OPENAI_API_KEY` and `LANGCHAIN_API_KEY` from `kubectl create secret`
+4. **PVC** — provisions 2Gi persistent disk mounted at `/data/chroma_db` in every pod
+5. **Deployment** — runs 2 replicas of the FastAPI container, each with readiness + liveness probes
+6. **Service** — LoadBalancer exposes port 80 externally, routes to container port 8000
+
+### Probe flow on startup
+
+```
+Pod starts
+    │
+    ├── initialDelaySeconds: 10
+    │
+    ▼
+K8s calls GET /health every 15s
+    │
+    ├── /health checks ChromaDB ──► "chroma": "ok"
+    │
+    ▼
+readinessProbe passes → pod added to LoadBalancer pool
+    │
+    ▼
+Traffic starts flowing to pod
+```
+
+If `/health` returns error (e.g., ChromaDB volume not mounted yet):
+→ pod stays out of rotation until it recovers — **no traffic loss**
+
+### Why PVC matters
+
+ChromaDB is file-based SQLite on disk. Without a PVC:
+- Pod restart = `/data/chroma_db` gone = empty vector store = P4 noise never detected
+- With PVC: volume persists across pod restarts and redeployments — no re-ingest needed
+
+---
+
 ## What Is Real vs Mocked
 
 | Component | Real | Mocked |

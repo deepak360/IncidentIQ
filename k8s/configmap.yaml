@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: incidentiq-config
+  namespace: incidentiq
+data:
+  OPENAI_MODEL: "gpt-4o"
+  CHROMA_DB_PATH: "/data/chroma_db"
+  MOCK_LLM: "false"
+  LOG_LEVEL: "INFO"
+  LANGCHAIN_TRACING_V2: "false"
+  LANGCHAIN_PROJECT: "IncidentIQ"
+  LANGCHAIN_ENDPOINT: "https://api.smith.langchain.com"

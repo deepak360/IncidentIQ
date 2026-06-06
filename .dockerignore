@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.env
+chroma_db/
+.git/
+.github/
+tests/
+*.md
+assets/
+k8s/

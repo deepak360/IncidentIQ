@@ -1,0 +1,64 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: incidentiq
+  namespace: incidentiq
+  labels:
+    app: incidentiq
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: incidentiq
+  template:
+    metadata:
+      labels:
+        app: incidentiq
+    spec:
+      containers:
+        - name: incidentiq
+          image: incidentiq:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+
+          envFrom:
+            - configMapRef:
+                name: incidentiq-config
+            - secretRef:
+                name: incidentiq-secrets
+
+          volumeMounts:
+            - name: chroma-storage
+              mountPath: /data/chroma_db
+
+          # Readiness — pod receives traffic only when /health returns 200
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 15
+            failureThreshold: 3
+
+          # Liveness — restart pod if it stops responding
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 30
+            periodSeconds: 30
+            failureThreshold: 5
+
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "512Mi"
+            limits:
+              cpu: "1000m"
+              memory: "2Gi"
+
+      volumes:
+        - name: chroma-storage
+          persistentVolumeClaim:
+            claimName: chroma-pvc

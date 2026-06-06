@@ -170,6 +170,50 @@ Every `/process` call creates a named trace in LangSmith (`incident-{trace_id[:8
 **P1 — full pipeline with tool invocations (`run_db_query`, `restart_service`)**
 ![LangSmith P1 trace](assets/langsmith-p1-trace.png)
 
+## Kubernetes Deployment
+
+K8s manifests live in [k8s/](k8s/). Deploys 2 replicas with readiness/liveness probes and persistent ChromaDB storage.
+
+```
+k8s/
+├── namespace.yaml    # incidentiq namespace
+├── configmap.yaml    # non-secret env vars
+├── secret.yaml       # template — create manually with kubectl
+├── pvc.yaml          # 2Gi PVC for ChromaDB persistence
+├── deployment.yaml   # 2 replicas, probes, resource limits
+└── service.yaml      # LoadBalancer on port 80 → 8000
+```
+
+### Deploy
+
+```bash
+# 1. Create namespace + config
+kubectl apply -f k8s/namespace.yaml
+kubectl apply -f k8s/configmap.yaml
+
+# 2. Create secrets (never commit real keys)
+kubectl create secret generic incidentiq-secrets \
+  --from-literal=OPENAI_API_KEY=sk-... \
+  --from-literal=LANGCHAIN_API_KEY=ls__... \
+  -n incidentiq
+
+# 3. Apply storage + app
+kubectl apply -f k8s/pvc.yaml
+kubectl apply -f k8s/deployment.yaml
+kubectl apply -f k8s/service.yaml
+
+# 4. Check rollout
+kubectl rollout status deployment/incidentiq -n incidentiq
+kubectl get pods -n incidentiq
+```
+
+### How readiness probes work
+
+`GET /health` returns `{"status":"ok","chroma":"ok"}`. K8s calls this every 15s.
+- Pod only receives traffic when `/health` returns 200 — ChromaDB must be mounted and ready
+- If pod crashes or hangs, liveness probe fails after 5 attempts → pod is restarted automatically
+- During a rolling update, new pods must pass readiness before old pods are terminated → zero downtime
+
 ## Running Tests
 
 ```bash

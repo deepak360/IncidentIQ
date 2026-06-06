@@ -37,6 +37,38 @@ This anchors the answer before details. Interviewer then asks what they care abo
 
 ---
 
+## Deployment Architecture (K8s)
+
+```
+                        Internet
+                            │
+                    LoadBalancer :80
+                            │
+                ┌───────────┴───────────┐
+                │   incidentiq namespace │
+                │                       │
+                │  Pod 1 (replica)      │
+                │  ┌─────────────────┐  │
+                │  │  FastAPI :8000  │  │
+                │  │  LangGraph      │──┼──► OpenAI API
+                │  │  ChromaDB       │  │
+                │  └────────┬────────┘  │
+                │           │           │
+                │  Pod 2 (replica)      │
+                │  ┌─────────────────┐  │
+                │  │  FastAPI :8000  │  │
+                │  └────────┬────────┘  │
+                │           │           │
+                │   PVC: chroma-pvc     │  ← shared 2Gi volume
+                └───────────────────────┘
+```
+
+**Readiness probe:** `GET /health` every 15s — pod only gets traffic when ChromaDB is mounted and responding
+**Liveness probe:** `GET /health` every 30s — pod restarted after 5 failures
+**PVC:** ChromaDB persists to disk across pod restarts — no re-ingest needed
+
+---
+
 ## Key Tradeoffs to Mention
 
 | Decision | Why It Matters |

@@ -129,6 +129,31 @@ incident-3f8a1b2c
 
 ---
 
+## Production Deployment — Kubernetes
+
+```
+          LoadBalancer :80
+                │
+    ┌───────────┴───────────┐
+    │  Pod 1  FastAPI:8000  │──┐
+    │  Pod 2  FastAPI:8000  │  ├──► OpenAI API
+    └───────────┬───────────┘  │
+                │              │
+          PVC: chroma_db       │  ← persists across restarts
+    └───────────────────────┘
+```
+
+**Readiness probe** — `GET /health` every 15s
+Pod only receives traffic when ChromaDB is mounted and responding.
+Zero-downtime rolling updates built in.
+
+```bash
+kubectl apply -f k8s/
+kubectl rollout status deployment/incidentiq -n incidentiq
+```
+
+---
+
 ## Lessons Learned
 
 **What worked well:**
