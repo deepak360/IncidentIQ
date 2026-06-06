@@ -10,5 +10,11 @@ class Settings(BaseSettings):
     mock_llm: bool = False
     log_level: str = "INFO"
 
+    # LangSmith tracing
+    langchain_tracing_v2: bool = False
+    langchain_api_key: str = ""
+    langchain_project: str = "IncidentIQ"
+    langchain_endpoint: str = "https://api.smith.langchain.com"
+
 
 settings = Settings()

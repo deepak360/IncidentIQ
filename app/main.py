@@ -53,6 +53,16 @@ def _setup_logging() -> None:
     root.setLevel(getattr(logging, settings.log_level.upper(), logging.INFO))
 
 
+def _setup_langsmith() -> None:
+    import os
+    if settings.langchain_tracing_v2 and settings.langchain_api_key:
+        os.environ.setdefault("LANGCHAIN_TRACING_V2", "true")
+        os.environ.setdefault("LANGCHAIN_API_KEY", settings.langchain_api_key)
+        os.environ.setdefault("LANGCHAIN_PROJECT", settings.langchain_project)
+        os.environ.setdefault("LANGCHAIN_ENDPOINT", settings.langchain_endpoint)
+        logger.info(f"LangSmith tracing enabled — project={settings.langchain_project}")
+
+
 logger = logging.getLogger("incidentiq")
 
 
@@ -63,6 +73,7 @@ logger = logging.getLogger("incidentiq")
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     _setup_logging()
+    _setup_langsmith()
     logger.info("IncidentIQ starting up")
     yield
     logger.info("IncidentIQ shutting down")

@@ -5,18 +5,25 @@ AI-powered DevOps incident triage and resolution. Multi-agent RAG system built w
 ## Architecture
 
 ```mermaid
+%%{init: {'theme': 'default', 'themeVariables': {'primaryColor': '#dbeafe', 'primaryTextColor': '#1e293b', 'primaryBorderColor': '#3b82f6', 'edgeLabelBackground': '#ffffff'}}}%%
 graph TD
-    A[POST /process] --> B[Orchestrator<br/>LangGraph Supervisor]
-    B --> C[Triage Agent<br/>P1-P4 severity classification]
-    C --> D[Knowledge Agent<br/>RAG: ChromaDB retrieval]
-    D --> E{Severity?}
-    E -->|P1/P2/P3| F[Remediation Agent<br/>Fix steps + tool invocation]
-    E -->|P4| G[Notifier Agent<br/>Slack + email format]
+    A["📥 POST /process"] --> B["🧠 Orchestrator\nLangGraph Supervisor"]
+    B --> C["🔍 Triage Agent\nClassify P1–P4 + category"]
+    C --> D["📚 Knowledge Agent\nRAG · ChromaDB similarity"]
+    D --> E{"Severity?"}
+    E -->|"P1 / P2 / P3"| F["🔧 Remediation Agent\nFix steps + tool calls"]
+    E -->|"P4 — noise"| G["📣 Notifier Agent\nSlack + email + summary"]
     F --> G
-    G --> H[ProcessResponse JSON]
+    G --> H["✅ ProcessResponse JSON"]
 
-    style E fill:#f9f,stroke:#333
-    style F fill:#bbf,stroke:#333
+    style A fill:#1e3a5f,color:#e2e8f0,stroke:#3b82f6
+    style B fill:#1e3a5f,color:#e2e8f0,stroke:#3b82f6
+    style C fill:#14532d,color:#e2e8f0,stroke:#22c55e
+    style D fill:#14532d,color:#e2e8f0,stroke:#22c55e
+    style E fill:#713f12,color:#fef3c7,stroke:#f59e0b
+    style F fill:#4c1d95,color:#ede9fe,stroke:#8b5cf6
+    style G fill:#14532d,color:#e2e8f0,stroke:#22c55e
+    style H fill:#1e3a5f,color:#e2e8f0,stroke:#3b82f6
 ```
 
 **P4 skips Remediation entirely** — conditional routing is the key design.
@@ -152,6 +159,16 @@ curl http://localhost:8000/incidents/INC-001
 - `create_pagerduty_alert(title, severity)` — trigger PagerDuty alert
 - `scale_pods(deployment, replicas)` — scale K8s deployment
 - `run_db_query(query, database)` — diagnostic SELECT queries
+
+## LangSmith Traces
+
+Every `/process` call creates a named trace in LangSmith (`incident-{trace_id[:8]}`), showing each agent node, latency, token count, prompts, and tool calls.
+
+**P4 — noise filtered (triage + notifier only)**
+![LangSmith P4 trace](assets/langsmith-p4-trace.png)
+
+**P1 — full pipeline with tool invocations (`run_db_query`, `restart_service`)**
+![LangSmith P1 trace](assets/langsmith-p1-trace.png)
 
 ## Running Tests
 

@@ -37,26 +37,26 @@ def _handle_error(state: IncidentState) -> IncidentState:
 def build_graph() -> StateGraph:
     graph = StateGraph(IncidentState)
 
-    graph.add_node("triage", run_triage)
-    graph.add_node("knowledge", run_knowledge)
-    graph.add_node("remediation", run_remediation)
-    graph.add_node("notifier", run_notifier)
+    graph.add_node("triage_node", run_triage)
+    graph.add_node("knowledge_node", run_knowledge)
+    graph.add_node("remediation_node", run_remediation)
+    graph.add_node("notifier_node", run_notifier)
 
-    graph.add_edge(START, "triage")
-    graph.add_edge("triage", "knowledge")
+    graph.add_edge(START, "triage_node")
+    graph.add_edge("triage_node", "knowledge_node")
 
     # Conditional routing after knowledge
     graph.add_conditional_edges(
-        "knowledge",
+        "knowledge_node",
         _route_by_severity,
         {
-            "remediation": "remediation",
-            "notifier": "notifier",
+            "remediation": "remediation_node",
+            "notifier": "notifier_node",
         },
     )
 
-    graph.add_edge("remediation", "notifier")
-    graph.add_edge("notifier", END)
+    graph.add_edge("remediation_node", "notifier_node")
+    graph.add_edge("notifier_node", END)
 
     return graph
 
@@ -87,5 +87,15 @@ def process_incident(incident: IncidentInput) -> IncidentState:
     }
 
     graph = get_graph()
-    final_state: IncidentState = graph.invoke(initial_state)
+    final_state: IncidentState = graph.invoke(
+        initial_state,
+        config={
+            "run_name": f"incident-{trace_id[:8]}",
+            "metadata": {
+                "trace_id": trace_id,
+                "source": incident.source,
+                "title": incident.title[:80],
+            },
+        },
+    )
     return final_state
