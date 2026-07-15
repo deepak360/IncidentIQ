@@ -8,7 +8,7 @@ from __future__ import annotations
 import uuid
 
 from langchain_core.prompts import ChatPromptTemplate
-from langchain_openai import ChatOpenAI
+from langchain_google_vertexai import ChatVertexAI
 from pydantic import BaseModel
 
 from app.config import settings
@@ -60,9 +60,10 @@ def run_notifier(state: IncidentState) -> IncidentState:
 
     similar_count = len(knowledge.similar_incidents) if knowledge else 0
 
-    llm = ChatOpenAI(
-        model=settings.openai_model,
-        api_key=settings.openai_api_key,
+    llm = ChatVertexAI(
+        model=settings.gemini_model,
+        project=settings.gcp_project,
+        location=settings.gcp_location,
         temperature=0.3,
     ).with_structured_output(_NotificationDraft)
 

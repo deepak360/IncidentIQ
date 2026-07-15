@@ -12,7 +12,7 @@ Built for HCL hackathon. Multi-agent RAG pipeline using LangGraph + FastAPI.
 - Embeddings: `sentence-transformers/all-MiniLM-L6-v2`
 - Pydantic v2
 - Docker + docker-compose
-- LLM: OpenAI GPT-4o (`OPENAI_API_KEY`)
+- LLM: Google Gemini via Vertex AI (`GCP_PROJECT`, `GOOGLE_APPLICATION_CREDENTIALS`)
 
 ## Project Structure
 ```
@@ -107,8 +107,10 @@ pytest tests/
 
 ## Environment Variables
 ```
-OPENAI_API_KEY=sk-...
-OPENAI_MODEL=gpt-4o
+GCP_PROJECT=my-gcp-project
+GCP_LOCATION=us-central1
+GEMINI_MODEL=gemini-1.5-pro
+GOOGLE_APPLICATION_CREDENTIALS=./service-account.json
 CHROMA_DB_PATH=./chroma_db
 MOCK_LLM=false
 LOG_LEVEL=INFO

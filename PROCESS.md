@@ -13,13 +13,13 @@ FastAPI (main.py)          ← HTTP layer, trace_id injection
       ▼
 Orchestrator (LangGraph)   ← state machine, routes between agents
       │
-      ├──► Triage Agent     ← GPT-4o classifies severity P1–P4
+      ├──► Triage Agent     ← Gemini classifies severity P1–P4
       │
       ├──► Knowledge Agent  ← searches ChromaDB for similar past incidents
       │
-      ├──► Remediation Agent ← GPT-4o proposes fix steps + calls tools (P1/P2 only)
+      ├──► Remediation Agent ← Gemini proposes fix steps + calls tools (P1/P2 only)
       │
-      └──► Notifier Agent   ← GPT-4o writes Slack + email summary
+      └──► Notifier Agent   ← Gemini writes Slack + email summary
                 │
                 ▼
          JSON Response back to you
@@ -107,7 +107,7 @@ START → triage_node → knowledge_node → [conditional] → remediation_node 
 
 **What it does:**
 1. Builds a prompt with incident title, description, source
-2. Calls `GPT-4o` with `with_structured_output(TriageResult)` — forces JSON output matching schema
+2. Calls `Gemini` with `with_structured_output(TriageResult)` — forces JSON output matching schema
 3. LLM returns severity + category + entities + confidence + reasoning
 
 **LLM Prompt role:** "You are a senior SRE. Classify incident severity P1–P4 and extract entities."
@@ -174,7 +174,7 @@ LangGraph calls this function to decide next node:
 
 **What it does:**
 1. Formats similar past incidents + resolutions into prompt context
-2. Calls `GPT-4o` with structured output `_RemediationPlan`
+2. Calls `Gemini` with structured output `_RemediationPlan`
 3. LLM returns: ordered fix steps + which tools to call + whether to auto-remediate
 4. If severity is P1/P2 AND `auto_remediate=true`: calls up to 3 tools
 5. For P3: steps proposed but tools NOT called
@@ -214,7 +214,7 @@ state["remediation"] = RemediationResult(
 
 **What it does:**
 1. Formats all context into a human-readable prompt
-2. Calls `GPT-4o` with structured output `_NotificationDraft`
+2. Calls `Gemini` with structured output `_NotificationDraft`
 3. LLM writes: one-line summary, Slack message (≤3 sentences), email subject + body
 4. Generates `incident_id` = `INC-` + first 8 chars of trace_id uppercased
 
@@ -263,10 +263,10 @@ Pulls fields from final state and returns `ProcessResponse`:
 
 | Agent | LLM Called | Temperature | Purpose |
 |---|---|---|---|
-| Triage | GPT-4o | 0 | Deterministic classification |
+| Triage | Gemini | 0 | Deterministic classification |
 | Knowledge | None | — | Pure vector search |
-| Remediation | GPT-4o | 0 | Deterministic fix steps |
-| Notifier | GPT-4o | 0.3 | Slightly creative writing |
+| Remediation | Gemini | 0 | Deterministic fix steps |
+| Notifier | Gemini | 0.3 | Slightly creative writing |
 
 Total LLM calls per request: **3**
 
@@ -291,7 +291,7 @@ POST /process
       │                                                    │
       ▼                                                    │
 Triage Agent                                               │
-  GPT-4o call #1                                           │
+  Gemini call #1                                           │
   → TriageResult (severity, category, entities)            │
       │                                                    │
       ▼                                                    │
@@ -304,12 +304,12 @@ Knowledge Agent                                            │
       │                                       │            │
       ▼ No                                    │            │
 Remediation Agent                             │            │
-  GPT-4o call #2                              │            │
+  Gemini call #2                              │            │
   → fix steps + tool calls (P1/P2 only)       │            │
       │                                       │            │
       ▼                                       ▼            │
 Notifier Agent  ◄──────────────────────────────           │
-  GPT-4o call #3                                          │
+  Gemini call #3                                          │
   → Slack msg + email + summary                           │
       │                                                   │
       ▼                                                   │
@@ -327,8 +327,8 @@ kubectl apply -f k8s/   ← applies all 6 manifests in order
 ```
 
 1. **Namespace** — isolates all resources under `incidentiq`
-2. **ConfigMap** — injects non-secret env vars (`OPENAI_MODEL`, `CHROMA_DB_PATH=/data/chroma_db`, etc.)
-3. **Secret** — injects `OPENAI_API_KEY` and `LANGCHAIN_API_KEY` from `kubectl create secret`
+2. **ConfigMap** — injects non-secret env vars (`GEMINI_MODEL`, `CHROMA_DB_PATH=/data/chroma_db`, etc.)
+3. **Secret** — injects `GOOGLE_APPLICATION_CREDENTIALS` and `LANGCHAIN_API_KEY` from `kubectl create secret`
 4. **PVC** — provisions 2Gi persistent disk mounted at `/data/chroma_db` in every pod
 5. **Deployment** — runs 2 replicas of the FastAPI container, each with readiness + liveness probes
 6. **Service** — LoadBalancer exposes port 80 externally, routes to container port 8000
@@ -369,7 +369,7 @@ ChromaDB is file-based SQLite on disk. Without a PVC:
 |---|---|---|
 | FastAPI server | ✅ | |
 | LangGraph routing | ✅ | |
-| GPT-4o LLM calls | ✅ | |
+| Gemini LLM calls | ✅ | |
 | ChromaDB vector search | ✅ | |
 | Sentence-transformer embeddings | ✅ | |
 | Pydantic validation | ✅ | |

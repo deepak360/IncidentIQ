@@ -4,7 +4,9 @@ metadata:
   name: incidentiq-config
   namespace: incidentiq
 data:
-  OPENAI_MODEL: "gpt-4o"
+  GCP_PROJECT: "my-gcp-project"
+  GCP_LOCATION: "us-central1"
+  GEMINI_MODEL: "gemini-1.5-pro"
   CHROMA_DB_PATH: "/data/chroma_db"
   MOCK_LLM: "false"
   LOG_LEVEL: "INFO"

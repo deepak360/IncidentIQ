@@ -53,7 +53,7 @@ curl -s -X POST http://localhost:8000/process \
 ```
 
 **While waiting (~5s), say:**
-> "GPT-4o is running triage, hitting the vector store, generating remediation steps."
+> "Gemini is running triage, hitting the vector store, generating remediation steps."
 
 **Point at response fields:**
 - `"severity": "P1"` → "Correctly classified critical"
@@ -118,4 +118,4 @@ Point at the run named `incident-XXXXXXXX` → expand nodes.
 → No — `graph.invoke()` blocks event loop, ChromaDB embedded doesn't scale multi-worker, no auth on endpoints. Prototype that proves the architecture.
 
 **Q: Cost?**
-→ ~$0.02–0.05 per incident with GPT-4o (4 LLM calls, ~2k tokens each). Cheap relative to 1 hour of on-call time.
+→ ~$0.01–0.03 per incident with Gemini (4 LLM calls, ~2k tokens each). Cheap relative to 1 hour of on-call time.

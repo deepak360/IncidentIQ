@@ -6,7 +6,7 @@ Uses with_structured_output() for typed TriageResult.
 from __future__ import annotations
 
 from langchain_core.prompts import ChatPromptTemplate
-from langchain_openai import ChatOpenAI
+from langchain_google_vertexai import ChatVertexAI
 
 from app.config import settings
 from app.schemas.models import IncidentState, TriageResult
@@ -32,9 +32,10 @@ Classify this incident."""
 
 
 def run_triage(state: IncidentState) -> IncidentState:
-    llm = ChatOpenAI(
-        model=settings.openai_model,
-        api_key=settings.openai_api_key,
+    llm = ChatVertexAI(
+        model=settings.gemini_model,
+        project=settings.gcp_project,
+        location=settings.gcp_location,
         temperature=0,
     ).with_structured_output(TriageResult)
 

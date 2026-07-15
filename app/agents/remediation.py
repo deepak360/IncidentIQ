@@ -8,7 +8,7 @@ from __future__ import annotations
 import json
 
 from langchain_core.prompts import ChatPromptTemplate
-from langchain_openai import ChatOpenAI
+from langchain_google_vertexai import ChatVertexAI
 from pydantic import BaseModel, Field
 
 from app.config import settings
@@ -70,9 +70,10 @@ def run_remediation(state: IncidentState) -> IncidentState:
             lines.append(f"- [{si.id}] {si.title}\n  Resolution: {si.resolution}")
         similar_text = "\n".join(lines)
 
-    llm = ChatOpenAI(
-        model=settings.openai_model,
-        api_key=settings.openai_api_key,
+    llm = ChatVertexAI(
+        model=settings.gemini_model,
+        project=settings.gcp_project,
+        location=settings.gcp_location,
         temperature=0,
     ).with_structured_output(_RemediationPlan)
 

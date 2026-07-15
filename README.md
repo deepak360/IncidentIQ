@@ -39,7 +39,7 @@ graph TD
 | Embeddings | `sentence-transformers/all-MiniLM-L6-v2` |
 | Validation | Pydantic v2 |
 | Container | Docker + docker-compose |
-| LLM | OpenAI GPT-4o |
+| LLM | Google Gemini (Vertex AI) |
 
 ## Quick Start
 
@@ -54,7 +54,7 @@ pip install -r requirements.txt
 
 # 2. Set env vars
 cp .env.example .env
-# Edit .env and add your OPENAI_API_KEY
+# Edit .env and add your GCP_PROJECT + GOOGLE_APPLICATION_CREDENTIALS
 
 # 3. Generate synthetic incident data
 python generate_data.py
@@ -70,9 +70,9 @@ uvicorn app.main:app --reload
 
 ```bash
 cp .env.example .env
-# Add OPENAI_API_KEY to .env
+# Add GCP_PROJECT + GOOGLE_APPLICATION_CREDENTIALS to .env
 
-# Generate data first (needs OpenAI key)
+# Generate data first (needs Gemini/Vertex AI access)
 python generate_data.py
 
 docker compose up --build
@@ -193,7 +193,7 @@ kubectl apply -f k8s/configmap.yaml
 
 # 2. Create secrets (never commit real keys)
 kubectl create secret generic incidentiq-secrets \
-  --from-literal=OPENAI_API_KEY=sk-... \
+  --from-file=GOOGLE_APPLICATION_CREDENTIALS=service-account.json \
   --from-literal=LANGCHAIN_API_KEY=ls__... \
   -n incidentiq
 

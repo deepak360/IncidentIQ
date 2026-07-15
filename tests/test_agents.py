@@ -42,7 +42,7 @@ def test_triage_agent_returns_triage_result():
         reasoning="Complete outage with connection errors",
     )
 
-    with patch("app.agents.triage.ChatOpenAI") as mock_llm_cls:
+    with patch("app.agents.triage.ChatVertexAI") as mock_llm_cls:
         mock_chain = MagicMock()
         mock_chain.invoke.return_value = mock_result
         mock_llm = MagicMock()

@@ -1,6 +1,7 @@
 """
 Generate 25 synthetic production incidents and save to data/incidents.json.
-Uses OpenAI GPT-4o. Requires OPENAI_API_KEY in .env or environment.
+Uses Gemini via Vertex AI. Requires GCP_PROJECT + application-default credentials
+(or GOOGLE_APPLICATION_CREDENTIALS) set in .env or environment.
 """
 
 import json
@@ -9,7 +10,8 @@ import sys
 from pathlib import Path
 
 from dotenv import load_dotenv
-from openai import OpenAI
+import vertexai
+from vertexai.generative_models import GenerativeModel
 
 load_dotenv()
 
@@ -47,22 +49,24 @@ Output valid JSON only. No markdown, no explanation, just the JSON array."""
 
 
 def generate(output_path: Path) -> None:
-    api_key = os.getenv("OPENAI_API_KEY", "")
-    if not api_key:
-        print("ERROR: OPENAI_API_KEY not set", file=sys.stderr)
+    project = os.getenv("GCP_PROJECT", "")
+    if not project:
+        print("ERROR: GCP_PROJECT not set", file=sys.stderr)
         sys.exit(1)
 
-    client = OpenAI(api_key=api_key)
+    vertexai.init(project=project, location=os.getenv("GCP_LOCATION", "us-central1"))
+    model = GenerativeModel(os.getenv("GEMINI_MODEL", "gemini-1.5-pro"))
 
-    print("Calling OpenAI to generate 25 synthetic incidents...")
-    response = client.chat.completions.create(
-        model=os.getenv("OPENAI_MODEL", "gpt-4o"),
-        messages=[{"role": "user", "content": PROMPT}],
-        response_format={"type": "json_object"},
-        temperature=0.8,
+    print("Calling Gemini (Vertex AI) to generate 25 synthetic incidents...")
+    response = model.generate_content(
+        PROMPT,
+        generation_config={
+            "temperature": 0.8,
+            "response_mime_type": "application/json",
+        },
     )
 
-    raw = response.choices[0].message.content
+    raw = response.text
     parsed = json.loads(raw)
 
     # Handle both {"incidents": [...]} and direct array

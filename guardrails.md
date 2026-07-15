@@ -60,7 +60,7 @@ ALLOWED_TOOL_WHITELIST = {            # explicit allowlist per severity
 
 ## 3. LLM Output Validation (Schema + Sanity Checks)
 
-**Problem:** GPT-4o returns plausible-sounding but wrong severity, or hallucinates a service name.
+**Problem:** Gemini returns plausible-sounding but wrong severity, or hallucinates a service name.
 
 ### What to enforce
 

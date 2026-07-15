@@ -62,11 +62,11 @@ POST /process
 │          Notifier Agent ──► Response        │
 └─────────────────────────────────────────────┘
      │                    │
-  ChromaDB            GPT-4o
+  ChromaDB            Gemini
   (incidents)        (reasoning)
 ```
 
-**Stack:** FastAPI · LangGraph · LangChain · ChromaDB · OpenAI GPT-4o
+**Stack:** FastAPI · LangGraph · LangChain · ChromaDB · Gemini (Vertex AI)
 
 ---
 
